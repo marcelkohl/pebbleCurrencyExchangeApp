@@ -336,6 +336,8 @@ static void layer_update_callback(Layer *layer, GContext *ctx) {
     element = (SimplyElementCommon*) element->node.next;
   }
 
+  simply_window_invalidate_snapshot(&self->window);
+
   if (self->window.is_scrollable) {
     frame.origin = GPointZero;
     layer_set_frame(layer, frame);
@@ -531,18 +533,25 @@ static void window_appear(Window *window) {
 }
 
 static void window_disappear(Window *window) {
-  SimplyStage *self = window_get_user_data(window);
-  if (simply_window_disappear(&self->window)) {
-    simply_res_clear(self->window.simply->res);
-    simply_stage_clear(self);
+  if (window_stack_contains_window(window)) {
+    return;
   }
+  SimplyStage *self = window_get_user_data(window);
+  simply_window_disappear(&self->window);
 }
 
 static void window_unload(Window *window) {
+  if (window_stack_contains_window(window)) {
+    return;
+  }
   SimplyStage *self = window_get_user_data(window);
 
-  layer_destroy(self->stage_layer.layer);
-  self->window.layer = self->stage_layer.layer = NULL;
+  simply_stage_clear(self);
+
+  if (self->stage_layer.layer) {
+    layer_destroy(self->stage_layer.layer);
+    self->window.layer = self->stage_layer.layer = NULL;
+  }
 
   simply_window_unload(&self->window);
 }
@@ -575,92 +584,100 @@ void simply_stage_update_ticker(SimplyStage *self) {
   }
 }
 
+static SimplyStage *simply_active_stage(Simply *simply) {
+  Window *top = window_stack_get_top_window();
+  if (simply->stage2 && simply->stage2->window.window == top) {
+    return simply->stage2;
+  }
+  return simply->stage;
+}
+
 static void handle_stage_clear_packet(Simply *simply, Packet *data) {
-  simply_stage_clear(simply->stage);
+  simply_stage_clear(simply_active_stage(simply));
 }
 
 static void handle_element_insert_packet(Simply *simply, Packet *data) {
   ElementInsertPacket *packet = (ElementInsertPacket*) data;
-  SimplyElementCommon *element = simply_stage_auto_element(simply->stage, packet->id, packet->type);
+  SimplyElementCommon *element = simply_stage_auto_element(simply_active_stage(simply), packet->id, packet->type);
   if (!element) {
     return;
   }
-  simply_stage_insert_element(simply->stage, packet->index, element);
-  simply_stage_update(simply->stage);
+  simply_stage_insert_element(simply_active_stage(simply), packet->index, element);
+  simply_stage_update(simply_active_stage(simply));
 }
 
 static void handle_element_remove_packet(Simply *simply, Packet *data) {
   ElementInsertPacket *packet = (ElementInsertPacket*) data;
-  SimplyElementCommon *element = simply_stage_get_element(simply->stage, packet->id);
+  SimplyElementCommon *element = simply_stage_get_element(simply_active_stage(simply), packet->id);
   if (!element) {
     return;
   }
-  simply_stage_remove_element(simply->stage, element);
-  simply_stage_update(simply->stage);
+  simply_stage_remove_element(simply_active_stage(simply), element);
+  simply_stage_update(simply_active_stage(simply));
 }
 
 static void handle_element_common_packet(Simply *simply, Packet *data) {
   ElementCommonPacket *packet = (ElementCommonPacket*) data;
-  SimplyElementCommon *element = simply_stage_get_element(simply->stage, packet->id);
+  SimplyElementCommon *element = simply_stage_get_element(simply_active_stage(simply), packet->id);
   if (!element) {
     return;
   }
-  simply_stage_set_element_frame(simply->stage, element, packet->frame);
+  simply_stage_set_element_frame(simply_active_stage(simply), element, packet->frame);
   element->background_color = packet->background_color;
   element->border_color = packet->border_color;
   element->border_width = packet->border_width;
-  simply_stage_update(simply->stage);
+  simply_stage_update(simply_active_stage(simply));
 }
 
 static void handle_element_radius_packet(Simply *simply, Packet *data) {
   ElementRadiusPacket *packet = (ElementRadiusPacket*) data;
-  SimplyElementRect *element = (SimplyElementRect*) simply_stage_get_element(simply->stage, packet->id);
+  SimplyElementRect *element = (SimplyElementRect*) simply_stage_get_element(simply_active_stage(simply), packet->id);
   if (!element) {
     return;
   }
   element->radius = packet->radius;
-  simply_stage_update(simply->stage);
+  simply_stage_update(simply_active_stage(simply));
 };
 
 static void handle_element_angle_packet(Simply *simply, Packet *data) {
   ElementAnglePacket *packet = (ElementAnglePacket *)data;
   SimplyElementRadial *element =
-      (SimplyElementRadial *)simply_stage_get_element(simply->stage, packet->id);
+      (SimplyElementRadial *)simply_stage_get_element(simply_active_stage(simply), packet->id);
   if (!element) {
     return;
   }
   element->angle = packet->angle;
-  simply_stage_update(simply->stage);
+  simply_stage_update(simply_active_stage(simply));
 };
 
 static void handle_element_angle2_packet(Simply *simply, Packet *data) {
   ElementAngle2Packet *packet = (ElementAngle2Packet *)data;
   SimplyElementRadial *element =
-      (SimplyElementRadial *)simply_stage_get_element(simply->stage, packet->id);
+      (SimplyElementRadial *)simply_stage_get_element(simply_active_stage(simply), packet->id);
   if (!element) {
     return;
   }
   element->angle2 = packet->angle;
-  simply_stage_update(simply->stage);
+  simply_stage_update(simply_active_stage(simply));
 };
 
 static void handle_element_text_packet(Simply *simply, Packet *data) {
   ElementTextPacket *packet = (ElementTextPacket*) data;
-  SimplyElementText *element = (SimplyElementText*) simply_stage_get_element(simply->stage, packet->id);
+  SimplyElementText *element = (SimplyElementText*) simply_stage_get_element(simply_active_stage(simply), packet->id);
   if (!element) {
     return;
   }
   if (element->time_units != packet->time_units) {
     element->time_units = packet->time_units;
-    simply_stage_update_ticker(simply->stage);
+    simply_stage_update_ticker(simply_active_stage(simply));
   }
   strset(&element->text, packet->text);
-  simply_stage_update(simply->stage);
+  simply_stage_update(simply_active_stage(simply));
 }
 
 static void handle_element_text_style_packet(Simply *simply, Packet *data) {
   ElementTextStylePacket *packet = (ElementTextStylePacket*) data;
-  SimplyElementText *element = (SimplyElementText*) simply_stage_get_element(simply->stage, packet->id);
+  SimplyElementText *element = (SimplyElementText*) simply_stage_get_element(simply_active_stage(simply), packet->id);
   if (!element) {
     return;
   }
@@ -672,23 +689,23 @@ static void handle_element_text_style_packet(Simply *simply, Packet *data) {
   } else if (packet->system_font[0]) {
     element->font = fonts_get_system_font(packet->system_font);
   }
-  simply_stage_update(simply->stage);
+  simply_stage_update(simply_active_stage(simply));
 }
 
 static void handle_element_image_packet(Simply *simply, Packet *data) {
   ElementImagePacket *packet = (ElementImagePacket*) data;
-  SimplyElementImage *element = (SimplyElementImage*) simply_stage_get_element(simply->stage, packet->id);
+  SimplyElementImage *element = (SimplyElementImage*) simply_stage_get_element(simply_active_stage(simply), packet->id);
   if (!element) {
     return;
   }
   element->image = packet->image;
   element->compositing = packet->compositing;
-  simply_stage_update(simply->stage);
+  simply_stage_update(simply_active_stage(simply));
 }
 
 static void handle_element_animate_packet(Simply *simply, Packet *data) {
   ElementAnimatePacket *packet = (ElementAnimatePacket*) data;
-  SimplyElementCommon *element = simply_stage_get_element(simply->stage, packet->id);
+  SimplyElementCommon *element = simply_stage_get_element(simply_active_stage(simply), packet->id);
   if (!element) {
     return;
   }
@@ -700,7 +717,7 @@ static void handle_element_animate_packet(Simply *simply, Packet *data) {
   }
   animation->duration = packet->duration;
   animation->curve = packet->curve;
-  simply_stage_animate_element(simply->stage, element, animation, packet->frame);
+  simply_stage_animate_element(simply_active_stage(simply), element, animation, packet->frame);
 }
 
 bool simply_stage_handle_packet(Simply *simply, Packet *packet) {

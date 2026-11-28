@@ -12,12 +12,185 @@
 
 #include <pebble.h>
 
+#include <string.h>
+
+#define SLIDE_DURATION_MS 280
+
+static bool s_slide_hold = false;
+static GBitmap *s_slide_shot = NULL;
+static Layer *s_slide_overlay = NULL;
+static Animation *s_slide_anim = NULL;
+static Window *s_slide_window = NULL;
+static int16_t s_slide_width = 0;
+static int16_t s_slide_height = 0;
+static bool s_slide_from_top = true;
+
+static void slide_overlay_update(Layer *layer, GContext *ctx);
+static void slide_anim_update(Animation *animation, const AnimationProgress progress);
+static void slide_stopped(Animation *animation, bool finished, void *context);
+
+static const AnimationImplementation s_slide_impl = {
+  .update = slide_anim_update,
+};
+
+static void copy_frame(GBitmap *dst, GBitmap *src) {
+  GSize size = gbitmap_get_bounds(src).size;
+  uint16_t src_row = gbitmap_get_bytes_per_row(src);
+  uint16_t dst_row = gbitmap_get_bytes_per_row(dst);
+  if (src_row && dst_row) {
+    uint16_t width = src_row < dst_row ? src_row : dst_row;
+    uint8_t *src_pixels = gbitmap_get_data(src);
+    uint8_t *dst_pixels = gbitmap_get_data(dst);
+    for (int16_t y = 0; y < size.h; y++) {
+      memcpy(dst_pixels + (uint32_t)y * dst_row, src_pixels + (uint32_t)y * src_row, width);
+    }
+    return;
+  }
+
+  for (int16_t y = 0; y < size.h; y++) {
+    GBitmapDataRowInfo src_info = gbitmap_get_data_row_info(src, y);
+    GBitmapDataRowInfo dst_info = gbitmap_get_data_row_info(dst, y);
+    if (src_info.max_x < src_info.min_x) {
+      continue;
+    }
+    uint16_t width = (uint16_t)(src_info.max_x - src_info.min_x + 1);
+    memcpy(dst_info.data + src_info.min_x, src_info.data + src_info.min_x, width);
+  }
+}
+
+void simply_slide_note_frame(GContext *ctx) {
+  if (s_slide_hold) {
+    return;
+  }
+  GBitmap *fb = graphics_capture_frame_buffer(ctx);
+  if (!fb) {
+    return;
+  }
+  GSize size = gbitmap_get_bounds(fb).size;
+  GBitmapFormat format = gbitmap_get_format(fb);
+  GSize shot_size = s_slide_shot ? gbitmap_get_bounds(s_slide_shot).size : GSizeZero;
+  if (!s_slide_shot || shot_size.w != size.w || shot_size.h != size.h ||
+      gbitmap_get_format(s_slide_shot) != format) {
+    if (s_slide_shot) {
+      gbitmap_destroy(s_slide_shot);
+    }
+    s_slide_shot = gbitmap_create_blank(size, format);
+  }
+  if (s_slide_shot) {
+    copy_frame(s_slide_shot, fb);
+    s_slide_width = size.w;
+    s_slide_height = size.h;
+  }
+  graphics_release_frame_buffer(ctx, fb);
+}
+
+bool simply_slide_holding(void) {
+  return s_slide_hold;
+}
+
+static void slide_overlay_update(Layer *layer, GContext *ctx) {
+  if (!s_slide_shot) {
+    return;
+  }
+  GRect frame = layer_get_frame(layer);
+  GRect dest = gbitmap_get_bounds(s_slide_shot);
+  dest.origin.x = -frame.origin.x;
+  dest.origin.y = -frame.origin.y;
+  graphics_context_set_compositing_mode(ctx, GCompOpAssign);
+  graphics_draw_bitmap_in_rect(ctx, s_slide_shot, dest);
+}
+
+static void slide_anim_update(Animation *animation, const AnimationProgress progress) {
+  if (!s_slide_overlay || s_slide_height <= 0) {
+    return;
+  }
+  int16_t shown = (int16_t)((int32_t)s_slide_height * (int32_t)progress / ANIMATION_NORMALIZED_MAX);
+  int16_t old_span = s_slide_height - shown;
+  if (old_span < 0) {
+    old_span = 0;
+  }
+  GRect frame = { .size = { s_slide_width, old_span > 0 ? old_span : 1 } };
+  if (s_slide_from_top) {
+    frame.origin.y = shown;
+  }
+  layer_set_frame(s_slide_overlay, frame);
+  layer_set_bounds(s_slide_overlay, GRect(0, 0, frame.size.w, frame.size.h));
+}
+
+static void slide_stopped(Animation *animation, bool finished, void *context) {
+  Layer *overlay = s_slide_overlay;
+  Animation *anim = s_slide_anim;
+  Window *window = s_slide_window;
+  s_slide_overlay = NULL;
+  s_slide_anim = NULL;
+  s_slide_window = NULL;
+  s_slide_hold = false;
+  if (overlay) {
+    layer_destroy(overlay);
+  }
+  if (window && window_stack_contains_window(window)) {
+    SimplyWindow *simply_window = window_get_user_data(window);
+    if (simply_window && simply_window->snapshot_layer) {
+      layer_mark_dirty(simply_window->snapshot_layer);
+    }
+  }
+  if (anim) {
+    animation_destroy(anim);
+  }
+}
+
+static bool simply_slide_begin(void) {
+  if (s_slide_anim) {
+    animation_unschedule(s_slide_anim);
+    return false;
+  }
+  if (!s_slide_shot || s_slide_height <= 0) {
+    return false;
+  }
+  s_slide_hold = true;
+  return true;
+}
+
+static void simply_slide_drop(void) {
+  s_slide_hold = false;
+}
+
+static void simply_slide_play(Window *window, bool from_top) {
+  if (!window || !s_slide_hold) {
+    s_slide_hold = false;
+    return;
+  }
+  Layer *root = window_get_root_layer(window);
+  GRect bounds = layer_get_bounds(root);
+  s_slide_from_top = from_top;
+  s_slide_width = bounds.size.w;
+  s_slide_height = bounds.size.h;
+  s_slide_window = window;
+  s_slide_overlay = layer_create(bounds);
+  layer_set_update_proc(s_slide_overlay, slide_overlay_update);
+  layer_add_child(root, s_slide_overlay);
+
+  s_slide_anim = animation_create();
+  if (!s_slide_anim) {
+    layer_destroy(s_slide_overlay);
+    s_slide_overlay = NULL;
+    s_slide_hold = false;
+    return;
+  }
+  animation_set_duration(s_slide_anim, SLIDE_DURATION_MS);
+  animation_set_curve(s_slide_anim, AnimationCurveEaseOut);
+  animation_set_implementation(s_slide_anim, &s_slide_impl);
+  animation_set_handlers(s_slide_anim, (AnimationHandlers) { .stopped = slide_stopped }, NULL);
+  animation_schedule(s_slide_anim);
+}
+
 typedef enum WindowType WindowType;
 
 enum WindowType {
   WindowTypeWindow = 0,
   WindowTypeMenu,
   WindowTypeCard,
+  WindowTypeWindow2,
   WindowTypeLast,
 };
 
@@ -86,9 +259,9 @@ SimplyWindow *simply_window_stack_get_top_window(Simply *simply) {
 
 #ifdef PBL_SDK_3
 static void show_window_sdk_3(SimplyWindowStack *self, SimplyWindow *window, bool is_push) {
-  const bool animated = (self->simply->splash == NULL);
+  const bool effects = (self->simply->splash == NULL);
 
-  if (!animated) {
+  if (!effects) {
     self->is_showing = true;
     window_stack_pop_all(false);
     self->is_showing = false;
@@ -98,15 +271,58 @@ static void show_window_sdk_3(SimplyWindowStack *self, SimplyWindow *window, boo
 
   simply_window_preload(window);
 
-  if (window->window == prev_window) {
-    // It's the same window, we can't animate for now
+  // Up enters from the top. Down enters from the bottom. The native stack only slides sideways.
+  bool vertical = false;
+  if (effects && prev_window && window->window && window->window != prev_window) {
+    vertical = simply_slide_begin();
+  }
+  const bool native_slide = effects && !vertical;
+
+  if (!window->window || window->window == prev_window) {
+    if (vertical) {
+      simply_slide_drop();
+    }
     return;
   }
 
-  window_stack_push(window->window, animated);
+  // Already on the stack: uncover it, then let it rise from the bottom.
+  if (!is_push && window_stack_contains_window(window->window)) {
+    while (window_stack_get_top_window() &&
+           window_stack_get_top_window() != window->window) {
+      Window *top = window_stack_get_top_window();
+      window_stack_pop(native_slide);
+      if (window_stack_get_top_window() == top) {
+        break;
+      }
+    }
+    if (vertical) {
+      simply_slide_play(window->window, false);
+    }
+    return;
+  }
 
-  if (IF_APLITE_ELSE(true, animated)) {
-    window_stack_remove(prev_window, animated);
+  if (window_stack_contains_window(window->window)) {
+    // Unload destroys this singleton. Recreate it before pushing again.
+    window_stack_remove(window->window, false);
+    prev_window = window_stack_get_top_window();
+    simply_window_preload(window);
+  }
+
+  if (!window->window) {
+    if (vertical) {
+      simply_slide_drop();
+    }
+    return;
+  }
+
+  window_stack_push(window->window, native_slide);
+
+  if (!is_push && prev_window && prev_window != window->window) {
+    window_stack_remove(prev_window, false);
+  }
+
+  if (vertical) {
+    simply_slide_play(window->window, is_push);
   }
 }
 #endif

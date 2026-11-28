@@ -34,3 +34,7 @@ void simply_window_stack_send_show(SimplyWindowStack *self, SimplyWindow *window
 void simply_window_stack_send_hide(SimplyWindowStack *self, SimplyWindow *window);
 
 bool simply_window_stack_handle_packet(Simply *simply, Packet *packet);
+
+// Keeps a copy of the last full frame so a card can slide over it vertically.
+void simply_slide_note_frame(GContext *ctx);
+bool simply_slide_holding(void);

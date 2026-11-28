@@ -31,6 +31,7 @@ struct SimplyWindow {
 #if defined(PBL_ROUND)
   bool status_bar_insets_bottom:1;
 #endif
+  Layer *snapshot_layer;
 };
 
 SimplyWindow *simply_window_init(SimplyWindow *self, Simply *simply);
@@ -42,6 +43,7 @@ void simply_window_preload(SimplyWindow *self);
 void simply_window_load(SimplyWindow *self);
 void simply_window_unload(SimplyWindow *self);
 bool simply_window_appear(SimplyWindow *self);
+void simply_window_invalidate_snapshot(SimplyWindow *self);
 bool simply_window_disappear(SimplyWindow *self);
 
 void simply_window_single_click_handler(ClickRecognizerRef recognizer, void *context);

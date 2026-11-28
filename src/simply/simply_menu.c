@@ -66,6 +66,7 @@ struct __attribute__((__packed__)) MenuItemPacket {
   uint32_t icon;
   uint16_t title_length;
   uint16_t subtitle_length;
+  uint8_t center;
   char buffer[];
 };
 
@@ -411,9 +412,41 @@ static void simply_menu_draw_row_spinner(SimplyMenu *self, GContext *ctx,
   }
 }
 
+static void simply_menu_draw_row_centered(SimplyMenu *self, GContext *ctx,
+                                          const Layer *cell_layer, SimplyMenuItem *item) {
+  const bool highlighted = menu_cell_layer_is_highlighted(cell_layer);
+  GColor8 color = highlighted ? self->menu_layer.highlight_foreground
+                              : self->menu_layer.normal_foreground;
+  graphics_context_set_text_color(ctx, gcolor8_get_or(color, highlighted ? GColorWhite : GColorBlack));
+
+  GRect bounds = layer_get_bounds(cell_layer);
+  const int16_t inset = 4;
+  bounds.origin.x += inset;
+  bounds.size.w -= inset * 2;
+
+  GFont title_font = fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
+  if (item->subtitle && item->subtitle[0]) {
+    GRect title_box = bounds;
+    title_box.origin.y -= 2;
+    title_box.size.h = 28;
+    graphics_draw_text(ctx, item->title, title_font, title_box,
+                       GTextOverflowModeTrailingEllipsis, GTextAlignmentCenter, NULL);
+
+    GRect subtitle_box = bounds;
+    subtitle_box.origin.y = 20;
+    subtitle_box.size.h = bounds.size.h - subtitle_box.origin.y;
+    graphics_draw_text(ctx, item->subtitle, fonts_get_system_font(FONT_KEY_GOTHIC_18),
+                       subtitle_box, GTextOverflowModeTrailingEllipsis, GTextAlignmentCenter, NULL);
+  } else {
+    graphics_draw_text(ctx, item->title, title_font, bounds,
+                       GTextOverflowModeTrailingEllipsis, GTextAlignmentCenter, NULL);
+  }
+}
+
 static void prv_menu_draw_row_callback(GContext *ctx, const Layer *cell_layer,
                                        MenuIndex *cell_index, void *data) {
   SimplyMenu *self = data;
+  simply_window_invalidate_snapshot(&self->window);
   SimplyMenuSection *section = prv_get_menu_section(self, cell_index->section);
   if (!section) {
     prv_request_menu_section(self, cell_index->section);
@@ -449,7 +482,11 @@ static void prv_menu_draw_row_callback(GContext *ctx, const Layer *cell_layer,
   }
 
   graphics_context_set_alpha_blended(ctx, true);
-  menu_cell_basic_draw(ctx, cell_layer, item->title, item->subtitle, image ? image->bitmap : NULL);
+  if (item->center) {
+    simply_menu_draw_row_centered(self, ctx, cell_layer, item);
+  } else {
+    menu_cell_basic_draw(ctx, cell_layer, item->title, item->subtitle, image ? image->bitmap : NULL);
+  }
 
   if (palette) {
     gbitmap_set_palette(image->bitmap, palette, false);
@@ -513,18 +550,27 @@ static void prv_menu_window_appear(Window *window) {
 }
 
 static void prv_menu_window_disappear(Window *window) {
-  SimplyMenu *self = window_get_user_data(window);
-  if (simply_window_disappear(&self->window)) {
-    simply_res_clear(self->window.simply->res);
-    simply_menu_clear(self);
+  // Covered windows stay on the stack and keep drawing through the slide.
+  // Clearing images here frees bitmaps the transition is still painting.
+  if (window_stack_contains_window(window)) {
+    return;
   }
+  SimplyMenu *self = window_get_user_data(window);
+  simply_window_disappear(&self->window);
 }
 
 static void prv_menu_window_unload(Window *window) {
+  if (window_stack_contains_window(window)) {
+    return;
+  }
   SimplyMenu *self = window_get_user_data(window);
 
-  menu_layer_destroy(self->menu_layer.menu_layer);
-  self->menu_layer.menu_layer = NULL;
+  simply_menu_clear(self);
+
+  if (self->menu_layer.menu_layer) {
+    menu_layer_destroy(self->menu_layer.menu_layer);
+    self->menu_layer.menu_layer = NULL;
+  }
 
   simply_window_unload(&self->window);
 }
@@ -608,6 +654,7 @@ static void prv_handle_menu_item_packet(Simply *simply, Packet *data) {
     .title = packet->title_length ? strdup2(packet->buffer) : NULL,
     .subtitle = packet->subtitle_length ? strdup2(packet->buffer + packet->title_length + 1) : NULL,
     .icon = packet->icon,
+    .center = packet->center,
   };
   simply_menu_add_item(simply->menu, item);
 }

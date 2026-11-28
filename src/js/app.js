@@ -72,8 +72,11 @@ function loadCurrencies(onStart, onUpdate, onEnd){
     function (res) {
       var menuItems = [];
       idxBase = curAvailable.indexOf(currBase);
-      menuItems.push({ title: "Set Mode", subtitle: modeSubtitle(currMode) });
-      menuItems.push({ title: "Currency Base", subtitle: currBase + " - " + curAvailableDescr[idxBase] });
+      menuItems.push({
+        title: "Base Currency",
+        subtitle: idxBase >= 0 ? curAvailableDescr[idxBase] : currBase,
+        icon: 'images/' + currBase + '.png'
+      });
 
       for (const [currName, value] of Object.entries(res.data)) {
         idxToAdd = curAvailable.indexOf(currName);
@@ -84,7 +87,7 @@ function loadCurrencies(onStart, onUpdate, onEnd){
         }
       }
 
-      menuItems.push({ title: "+", subtitle: "Add New" });
+      menuItems.push({ title: "+", subtitle: "Add New", center: true });
 
       var sections = { highlightBackgroundColor: Feature.color('0x0055FF', 'black'), sections: [{ items: menuItems }] };
       menuCurrency = new UI.Menu(sections);
@@ -118,23 +121,13 @@ function getCurrMode(){
   return mode.RATE;
 }
 
-function modeSubtitle(currMode){
-  if (currMode === mode.PRICE) {
-    return "Price: 1 cur = X base";
-  }
-  return "Rate: 1 base = X cur";
-}
-
-function setMode(){
-  var next = getCurrMode() === mode.PRICE ? mode.RATE : mode.PRICE;
-  localStorage.setItem('currMode', next);
-  menuCurrency.hide();
-  loadCurrencies(waitOnStart, function () { }, waitOnEnd);
+function modeLabel(currMode){
+  return currMode === mode.PRICE ? "Price" : "Rate";
 }
 
 function deleteItemCurr(){
   var lMyCurrencies = getMyCurrenciesArray();
-  var idxToDel = (gItemToRemove.itemIndex - 2);
+  var idxToDel = gItemToRemove.itemIndex - 1;
 
   lMyCurrencies.splice(idxToDel, 1);
 
@@ -170,8 +163,24 @@ function saveMyCurrenciesArray(pCurrArray){
    localStorage.setItem("myCurrencies", JSON.stringify(pCurrArray));
 }
 
-function listCurrencies(pColorMenu){
+var modeWhenBasePickerOpened = null;
+var basePickerReloading = false;
+
+function modeMenuItem() {
+  return { title: "Mode", subtitle: modeLabel(getCurrMode()), center: true };
+}
+
+function toggleCurrMode() {
+  var next = getCurrMode() === mode.PRICE ? mode.RATE : mode.PRICE;
+  localStorage.setItem('currMode', next);
+}
+
+function listCurrencies(pColorMenu, withMode){
   var menuItems = [];
+
+  if (withMode) {
+    menuItems.push(modeMenuItem());
+  }
 
   curAvailable.forEach(function(item, index){
     menuItems.push({title:item, subtitle:curAvailableDescr[index], icon: 'images/'+item+'.png'});
@@ -181,9 +190,30 @@ function listCurrencies(pColorMenu){
   menuListBaseCurr = new UI.Menu(sections);
 }
 
+function onBasePickerHide() {
+  if (basePickerReloading) {
+    basePickerReloading = false;
+    return;
+  }
+  if (getCurrMode() === modeWhenBasePickerOpened) {
+    return;
+  }
+  menuCurrency.hide();
+  loadCurrencies(waitOnStart, function () { }, waitOnEnd);
+}
+
 function listBaseCurrencies(){
-  listCurrencies('0xFF5500');
-  menuListBaseCurr.on('select', function(e){ setBaseCurrency(e); });
+  modeWhenBasePickerOpened = getCurrMode();
+  listCurrencies('0xFF5500', true);
+  menuListBaseCurr.on('select', function(e) {
+    if (e.itemIndex === 0) {
+      toggleCurrMode();
+      menuListBaseCurr.item(0, 0, modeMenuItem());
+      return;
+    }
+    setBaseCurrency(e);
+  });
+  menuListBaseCurr.on('hide', onBasePickerHide);
 
   menuListBaseCurr.show();
 }
@@ -208,19 +238,19 @@ function addCurrency(e){
 function setBaseCurrency(e){
   var idxNewCurr = curAvailable.indexOf(e.item.title);
   if (idxNewCurr >= 0){
-    menuCurrency.hide();
     localStorage.setItem('currBase', curAvailable[idxNewCurr]);
+    basePickerReloading = true;
+    menuListBaseCurr.hide();
+    menuCurrency.hide();
     loadCurrencies(waitOnStart, function () { }, waitOnEnd);
   }
 }
 
 function setMenuCurrencyActs(){
   menuCurrency.on('select', function(e) {
-    if (e.itemIndex === 0){
-      setMode();
-    } else if (e.itemIndex === 1){
+    if (e.itemIndex === 0) {
       listBaseCurrencies();
-    } else if(e.item.title === "+"){
+    } else if (e.item.title === "+") {
       listAddCurrencies();
     } else {
       gItemToRemove = e;

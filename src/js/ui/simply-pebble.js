@@ -289,6 +289,7 @@ var WindowTypes = [
   'window',
   'menu',
   'card',
+  'window2',
 ];
 
 var WindowType = makeArrayType(WindowTypes);
@@ -595,6 +596,7 @@ var MenuItemPacket = new struct([
   ['uint32', 'icon', ImageType],
   ['uint16', 'titleLength', StringLengthType],
   ['uint16', 'subtitleLength', StringLengthType],
+  ['uint8', 'center', BoolType],
   ['cstring', 'title', StringType],
   ['cstring', 'subtitle', StringType],
 ]);
@@ -1207,6 +1209,7 @@ SimplyPebble.menuItem = function(section, item, def) {
     .icon(def.icon)
     .titleLength(def.title)
     .subtitleLength(def.subtitle)
+    .center(def.center)
     .title(def.title)
     .subtitle(def.subtitle);
   SimplyPebble.sendPacket(MenuItemPacket);
@@ -1342,7 +1345,8 @@ SimplyPebble.stageAnimate = SimplyPebble.elementAnimate;
 
 SimplyPebble.stage = function(def, clear, pushing) {
   if (arguments.length === 3) {
-    SimplyPebble.windowShow({ type: 'window', pushing: pushing });
+    var type = (this && this._nativeType) || 'window';
+    SimplyPebble.windowShow({ type: type, pushing: pushing });
   }
   SimplyPebble.windowProps(def);
   SimplyPebble.windowStatusBarCompat(def);

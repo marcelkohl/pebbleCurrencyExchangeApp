@@ -237,6 +237,21 @@
         "file": "images/currency.png",
         "name": "IMAGES_CURRENCY_PNG",
         "type": "png"
+      },
+      {
+        "file": "images/arrow-shuffle.png",
+        "name": "IMAGES_ARROW_SHUFFLE_PNG",
+        "type": "png"
+      },
+      {
+        "file": "images/arrow-shuffle-white.png",
+        "name": "IMAGES_ARROW_SHUFFLE_WHITE_PNG",
+        "type": "png"
+      },
+      {
+        "file": "images/add-row.png",
+        "name": "IMAGES_ADD_ROW_PNG",
+        "type": "png"
       }
     ]
   },

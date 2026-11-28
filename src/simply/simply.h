@@ -16,6 +16,7 @@ struct Simply {
       struct SimplyStage *stage;
       struct SimplyMenu *menu;
       struct SimplyUi *ui;
+      struct SimplyStage *stage2;
     };
     struct SimplyWindow *windows[0];
   };

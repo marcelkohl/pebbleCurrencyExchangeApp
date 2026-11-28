@@ -19,4 +19,21 @@ SDK: v4.5
 ## Build
 - Follow instructions on [developer.rebble.io/sdk/](https://developer.rebble.io/sdk/)
 
-After dependencies and pebble SDK is installed, run `pebble build` and everything should work.
+After dependencies and the Pebble SDK are installed, the Makefile wraps the usual commands.
+
+```bash
+make build       # compile build/pebbleCurrencyExchangeApp.pbw
+make emulator    # compile and open the app in the emulator
+make install     # install on a connected watch
+make logs        # follow app logs
+make kill        # close the emulator
+```
+
+`make emulator` uses the Pebble Time (`basalt`). The other models:
+
+```bash
+make emulator PLATFORM=aplite   # original Pebble
+make emulator PLATFORM=chalk    # Pebble Time Round
+```
+
+`make help` lists the rest (`clean`, `rebuild`, `screenshot`, `wipe`, `size`).

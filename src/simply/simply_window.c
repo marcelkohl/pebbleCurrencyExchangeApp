@@ -304,6 +304,8 @@ void simply_window_preload(SimplyWindow *self) {
   }
 }
 
+static void snapshot_update(Layer *layer, GContext *ctx);
+
 void simply_window_load(SimplyWindow *self) {
   Window *window = self->window;
 
@@ -327,9 +329,34 @@ void simply_window_load(SimplyWindow *self) {
 
   window_set_click_config_provider_with_context(window, click_config_provider, self);
   simply_window_set_action_bar(self, self->use_action_bar);
+
+  self->snapshot_layer = layer_create(frame);
+  layer_set_update_proc(self->snapshot_layer, snapshot_update);
+  layer_add_child(window_layer, self->snapshot_layer);
+}
+
+static void snapshot_update(Layer *layer, GContext *ctx) {
+  simply_slide_note_frame(ctx);
+}
+
+void simply_window_invalidate_snapshot(SimplyWindow *self) {
+  if (!self || !self->snapshot_layer || simply_slide_holding()) {
+    return;
+  }
+  layer_mark_dirty(self->snapshot_layer);
+}
+
+static void raise_snapshot(SimplyWindow *self) {
+  if (!self->snapshot_layer || !self->window) {
+    return;
+  }
+  layer_remove_from_parent(self->snapshot_layer);
+  layer_add_child(window_get_root_layer(self->window), self->snapshot_layer);
+  simply_window_invalidate_snapshot(self);
 }
 
 bool simply_window_appear(SimplyWindow *self) {
+  raise_snapshot(self);
   if (!self->id) {
     return false;
   }
@@ -359,6 +386,11 @@ bool simply_window_disappear(SimplyWindow *self) {
 }
 
 void simply_window_unload(SimplyWindow *self) {
+  if (self->snapshot_layer) {
+    layer_destroy(self->snapshot_layer);
+    self->snapshot_layer = NULL;
+  }
+
   // Unregister the click config provider
   window_set_click_config_provider_with_context(self->window, NULL, NULL);
 

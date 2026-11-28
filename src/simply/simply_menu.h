@@ -75,6 +75,7 @@ struct SimplyMenuItem {
   char *subtitle;
   uint32_t icon;
   uint16_t item;
+  bool center;
 };
 
 SimplyMenu *simply_menu_create(Simply *simply);
