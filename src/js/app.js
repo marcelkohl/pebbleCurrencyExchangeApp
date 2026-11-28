@@ -63,7 +63,7 @@ function loadCurrencies(onStart, onUpdate, onEnd){
     myCurrencies.push("USD")
   }
 
-  let currMode = mode.RATE // TODO, add option to change current mode
+  let currMode = getCurrMode()
 
   requestCurrencies(
     currBase,
@@ -72,6 +72,7 @@ function loadCurrencies(onStart, onUpdate, onEnd){
     function (res) {
       var menuItems = [];
       idxBase = curAvailable.indexOf(currBase);
+      menuItems.push({ title: "Set Mode", subtitle: modeSubtitle(currMode) });
       menuItems.push({ title: "Currency Base", subtitle: currBase + " - " + curAvailableDescr[idxBase] });
 
       for (const [currName, value] of Object.entries(res.data)) {
@@ -109,9 +110,31 @@ setTimeout(function() {
   loadCurrencies(onStart, onUpdate, onEnd);
 }, 400);
 
+function getCurrMode(){
+  var saved = localStorage.getItem('currMode');
+  if (saved === mode.PRICE || saved === mode.RATE) {
+    return saved;
+  }
+  return mode.RATE;
+}
+
+function modeSubtitle(currMode){
+  if (currMode === mode.PRICE) {
+    return "Price: 1 cur = X base";
+  }
+  return "Rate: 1 base = X cur";
+}
+
+function setMode(){
+  var next = getCurrMode() === mode.PRICE ? mode.RATE : mode.PRICE;
+  localStorage.setItem('currMode', next);
+  menuCurrency.hide();
+  loadCurrencies(waitOnStart, function () { }, waitOnEnd);
+}
+
 function deleteItemCurr(){
   var lMyCurrencies = getMyCurrenciesArray();
-  var idxToDel = (gItemToRemove.itemIndex-1);
+  var idxToDel = (gItemToRemove.itemIndex - 2);
 
   lMyCurrencies.splice(idxToDel, 1);
 
@@ -194,6 +217,8 @@ function setBaseCurrency(e){
 function setMenuCurrencyActs(){
   menuCurrency.on('select', function(e) {
     if (e.itemIndex === 0){
+      setMode();
+    } else if (e.itemIndex === 1){
       listBaseCurrencies();
     } else if(e.item.title === "+"){
       listAddCurrencies();
