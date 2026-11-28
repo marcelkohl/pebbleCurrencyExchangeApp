@@ -1,11 +1,20 @@
 var UI = require('ui');
 var Feature = require('platform/feature');
+var Resource = require('ui/resource');
 var createSplash = require('./splash');
 var wait = require('./wait');
 
 var curAvailable = ["AUD", "BGN", "BRL", "CAD", "CHF", "CNY", "CZK", "DKK", "EUR", "GBP", "HKD", "HRK", "HUF", "IDR", "ILS", "INR", "ISK", "JPY", "KRW", "MXN", "MYR", "NOK", "NZD", "PHP", "PLN", "RON", "RUB", "SEK", "SGD", "THB", "TRY", "USD", "ZAR"]
 var curAvailableDescr = ["Australian Dollar", "Bulgarian Lev", "Brazilian Real", "Canadian Dollar", "Swiss Franc", "Chinese Yuan", "Czech Koruna", "Danish Krone", "Euro", "British Pound", "Hong Kong Dollar", "Croatian Kuna", "Hungarian Forint", "Indonesian Rupiah", "Israeli New Sheqel", "Indian Rupee", "Icelandic Krona", "Japanese Yen", "South Korean Won", "Mexican Peso", "Malaysian Ringgit", "Norwegian Krone", "New Zealand Dollar", "Philippine Peso", "Polish Zloty", "Romanian Leu", "Russian Ruble", "Swedish Krona", "Singapore Dollar", "Thai Baht", "Turkish Lira", "United States Dollar", "South African Rand"];
 var gItemToRemove = null;
+
+function currencyIcon(code) {
+  var path = 'images/' + code + '.png';
+  if (typeof Resource.getId(path) === 'undefined') {
+    return null;
+  }
+  return path;
+}
 
 const { requestCurrencies, mode } = require('./currency-api');
 
@@ -75,7 +84,7 @@ function loadCurrencies(onStart, onUpdate, onEnd){
       menuItems.push({
         title: "Base Currency",
         subtitle: idxBase >= 0 ? curAvailableDescr[idxBase] : currBase,
-        icon: 'images/' + currBase + '.png'
+        icon: currencyIcon(currBase)
       });
 
       for (const [currName, value] of Object.entries(res.data)) {
@@ -83,7 +92,7 @@ function loadCurrencies(onStart, onUpdate, onEnd){
         if (idxToAdd >= 0) {
           currSymb = curAvailable[idxToAdd];
           currValue = (currSymb === currBase ? 1 : value);
-          menuItems.push({ title: currSymb + ": " + currValue, subtitle: curAvailableDescr[idxToAdd], icon: 'images/' + currSymb + '.png' });
+          menuItems.push({ title: currSymb + ": " + currValue, subtitle: curAvailableDescr[idxToAdd], icon: currencyIcon(currSymb) });
         }
       }
 
@@ -183,7 +192,7 @@ function listCurrencies(pColorMenu, withMode){
   }
 
   curAvailable.forEach(function(item, index){
-    menuItems.push({title:item, subtitle:curAvailableDescr[index], icon: 'images/'+item+'.png'});
+    menuItems.push({title:item, subtitle:curAvailableDescr[index], icon: currencyIcon(item)});
   });
 
   var sections = {highlightBackgroundColor: Feature.color(pColorMenu, 'black'), sections:[{items:menuItems}]};

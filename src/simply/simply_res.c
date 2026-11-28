@@ -3,10 +3,16 @@
 #include "util/color.h"
 #include "util/graphics.h"
 #include "util/memory.h"
+#include "util/platform.h"
 #include "util/sdk.h"
 #include "util/window.h"
 
 #include <pebble.h>
+
+// Visible rows only. Keeping every flag decoded runs the heap out and the
+// PNG loader faults instead of returning.
+#define MAX_CACHED_IMAGES IF_APLITE_ELSE(5, 8)
+#define IMAGE_HEAP_RESERVE IF_APLITE_ELSE(1500, 8192)
 
 static bool id_filter(List1Node *node, void *data) {
   return (((SimplyResItemCommon*) node)->id == (uint32_t)(uintptr_t) data);
@@ -57,6 +63,23 @@ bool simply_res_evict_image(SimplyRes *self) {
   return true;
 }
 
+static void touch_image(SimplyRes *self, SimplyImage *image) {
+  if (!image || self->images == &image->node) {
+    return;
+  }
+  list1_remove(&self->images, &image->node);
+  list1_prepend(&self->images, &image->node);
+}
+
+static void trim_images(SimplyRes *self) {
+  while (self->images && (list1_size(self->images) >= MAX_CACHED_IMAGES ||
+                          heap_bytes_free() < IMAGE_HEAP_RESERVE)) {
+    if (!simply_res_evict_image(self)) {
+      break;
+    }
+  }
+}
+
 static void add_image(SimplyRes *self, SimplyImage *image) {
   list1_prepend(&self->images, &image->node);
 
@@ -68,19 +91,25 @@ static void add_image(SimplyRes *self, SimplyImage *image) {
 typedef GBitmap *(*GBitmapCreator)(SimplyImage *image, void *data);
 
 static SimplyImage *create_image(SimplyRes *self, GBitmapCreator creator, void *data) {
-  SimplyImage *image = NULL;
-  while (!(image = malloc0(sizeof(*image)))) {
-    if (!simply_res_evict_image(self)) {
+  trim_images(self);
+
+  SimplyImage *image = malloc0(sizeof(*image));
+  if (!image) {
+    simply_res_evict_image(self);
+    image = malloc0(sizeof(*image));
+    if (!image) {
       return NULL;
     }
   }
 
-  GBitmap *bitmap = NULL;
-  while (!(bitmap = creator(image, data))) {
-    if (!simply_res_evict_image(self)) {
-      free(image);
-      return NULL;
-    }
+  GBitmap *bitmap = creator(image, data);
+  if (!bitmap) {
+    simply_res_evict_image(self);
+    bitmap = creator(image, data);
+  }
+  if (!bitmap) {
+    free(image);
+    return NULL;
   }
 
   image->bitmap = bitmap;
@@ -160,6 +189,7 @@ SimplyImage *simply_res_auto_image(SimplyRes *self, uint32_t id, bool is_placeho
   }
   SimplyImage *image = (SimplyImage*) list1_find(self->images, id_filter, (void*)(uintptr_t) id);
   if (image) {
+    touch_image(self, image);
     return image;
   }
   if (id <= self->num_bundled_res) {

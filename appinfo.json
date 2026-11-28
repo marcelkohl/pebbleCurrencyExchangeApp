@@ -123,6 +123,11 @@
         "type": "png"
       },
       {
+        "file": "images/ISK.png",
+        "name": "IMAGES_ISK_PNG",
+        "type": "png"
+      },
+      {
         "file": "images/ILS.png",
         "name": "IMAGES_ILS_PNG",
         "type": "png"

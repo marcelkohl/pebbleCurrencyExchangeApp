@@ -91,6 +91,10 @@ def concat_javascript(ctx, js_path=None):
     js_nodes = (ctx.path.ant_glob(js_path + '/**/*.js') +
                 ctx.path.ant_glob(js_path + '/**/*.json') +
                 ctx.path.ant_glob(js_path + '/**/*.coffee'))
+    # Resource ids in JS are the media index. Rebuild the bundle when appinfo changes.
+    appinfo_node = ctx.path.find_node('appinfo.json')
+    if appinfo_node:
+        js_nodes.append(appinfo_node)
 
     if not js_nodes:
         return []
@@ -123,6 +127,8 @@ def concat_javascript(ctx, js_path=None):
 
         sources = []
         for node in task.inputs:
+            if node.name == 'appinfo.json':
+                continue
             relpath = os.path.relpath(node.abspath(), js_path)
             with open(node.abspath(), 'r') as f:
                 body = f.read()
