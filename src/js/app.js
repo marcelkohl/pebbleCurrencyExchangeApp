@@ -7,7 +7,7 @@ var curAvailable = ["AUD", "BGN", "BRL", "CAD", "CHF", "CNY", "CZK", "DKK", "EUR
 var curAvailableDescr = ["Australian Dollar", "Bulgarian Lev", "Brazilian Real", "Canadian Dollar", "Swiss Franc", "Chinese Yuan", "Czech Koruna", "Danish Krone", "Euro", "British Pound", "Hong Kong Dollar", "Croatian Kuna", "Hungarian Forint", "Indonesian Rupiah", "Israeli New Sheqel", "Indian Rupee", "Icelandic Krona", "Japanese Yen", "South Korean Won", "Mexican Peso", "Malaysian Ringgit", "Norwegian Krone", "New Zealand Dollar", "Philippine Peso", "Polish Zloty", "Romanian Leu", "Russian Ruble", "Swedish Krona", "Singapore Dollar", "Thai Baht", "Turkish Lira", "United States Dollar", "South African Rand"];
 var gItemToRemove = null;
 
-const { requestCurrencies } = require('./currency-api');
+const { requestCurrencies, mode } = require('./currency-api');
 
 var splash = createSplash({
   title: 'Currency Exchange',
@@ -63,9 +63,12 @@ function loadCurrencies(onStart, onUpdate, onEnd){
     myCurrencies.push("USD")
   }
 
+  let currMode = mode.RATE // TODO, add option to change current mode
+
   requestCurrencies(
     currBase,
     myCurrencies,
+    currMode,
     function (res) {
       var menuItems = [];
       idxBase = curAvailable.indexOf(currBase);
