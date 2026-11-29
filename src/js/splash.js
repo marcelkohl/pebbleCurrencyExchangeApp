@@ -20,7 +20,8 @@ function createSplash(options) {
   var icon = new UI.Image({
     position: new Vector2(56, 32),
     size: new Vector2(32, 32),
-    image: iconPath
+    image: iconPath,
+    compositing: 'set'
   });
   splash.add(icon);
 
