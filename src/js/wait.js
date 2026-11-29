@@ -13,12 +13,11 @@ function wait(durationMs, message) {
   var DURATION = Math.max(200, durationMs | 0);
   var MSG = message || 'Updating list...';
 
-  // 🎨 Paleta de cores pastel
-  var COLOR_BG = Feature.color('#24B6FF', 'white');   // azul bem claro
-  var COLOR_BAR_BG = Feature.color('#9CC7FF', 'lightgray');
-  var COLOR_BAR_FILL = Feature.color('#0024AA', 'black'); // azul médio
+  var COLOR_BG = Feature.color('#8C8C8C', 'white');
+  var COLOR_BAR_BG = Feature.color('black', 'black');
+  var COLOR_BAR_FILL = Feature.color('#D9D9D9', 'white');
   var COLOR_TEXT = Feature.color('black', 'black');
-  var COLOR_DONE = Feature.color('#499255', 'black'); // verde suave
+  var COLOR_DONE = Feature.color('#F0F0F0', 'white');
 
   // ---- Estrutura da UI ----
   var win = new UI.Window({
@@ -36,19 +35,22 @@ function wait(durationMs, message) {
   win.add(text);
 
   var BAR_W = 104, BAR_H = 10, BAR_X = 20, BAR_Y = 100;
+  var BAR_RADIUS = 4;
 
   var barBg = new UI.Rect({
     position: new Vector2(BAR_X, BAR_Y),
     size: new Vector2(BAR_W, BAR_H),
     backgroundColor: COLOR_BAR_BG,
-    borderColor: 'black'
+    borderColor: COLOR_BAR_BG,
+    radius: BAR_RADIUS
   });
   win.add(barBg);
 
   var barFill = new UI.Rect({
     position: new Vector2(BAR_X, BAR_Y),
     size: new Vector2(0, BAR_H),
-    backgroundColor: COLOR_BAR_FILL
+    backgroundColor: COLOR_BAR_FILL,
+    radius: BAR_RADIUS
   });
   win.add(barFill);
 
