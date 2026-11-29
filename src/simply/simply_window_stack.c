@@ -1,6 +1,9 @@
 #include "simply_window_stack.h"
 
 #include "simply_window.h"
+#include "simply_menu.h"
+#include "simply_stage.h"
+#include "simply_ui.h"
 #include "simply_msg.h"
 
 #include "simply.h"
@@ -258,6 +261,40 @@ SimplyWindow *simply_window_stack_get_top_window(Simply *simply) {
 }
 
 #ifdef PBL_SDK_3
+static bool is_menu_window(Simply *simply, SimplyWindow *window) {
+  return simply->menu && window == &simply->menu->window;
+}
+
+// Splash and the updating screen are the same stage window. Once the records
+// list is showing, nothing may stay underneath it, or Back reveals them.
+static void retain_only_window(Simply *simply, Window *keep) {
+  if (!keep) {
+    return;
+  }
+  SimplyWindow *owners[4] = {
+    simply->stage ? &simply->stage->window : NULL,
+    simply->menu ? &simply->menu->window : NULL,
+    simply->ui ? &simply->ui->window : NULL,
+    simply->stage2 ? &simply->stage2->window : NULL,
+  };
+  for (unsigned i = 0; i < 4; ++i) {
+    Window *candidate = owners[i] ? owners[i]->window : NULL;
+    if (candidate && candidate != keep && window_stack_contains_window(candidate)) {
+      window_stack_remove(candidate, false);
+    }
+  }
+}
+
+static void menu_is_root(Simply *simply, SimplyWindow *window) {
+  if (!is_menu_window(simply, window) || !window->window) {
+    return;
+  }
+  if (window_stack_get_top_window() != window->window) {
+    return;
+  }
+  retain_only_window(simply, window->window);
+}
+
 static void show_window_sdk_3(SimplyWindowStack *self, SimplyWindow *window, bool is_push) {
   const bool effects = (self->simply->splash == NULL);
 
@@ -282,6 +319,7 @@ static void show_window_sdk_3(SimplyWindowStack *self, SimplyWindow *window, boo
     if (vertical) {
       simply_slide_drop();
     }
+    menu_is_root(self->simply, window);
     return;
   }
 
@@ -295,6 +333,7 @@ static void show_window_sdk_3(SimplyWindowStack *self, SimplyWindow *window, boo
         break;
       }
     }
+    menu_is_root(self->simply, window);
     if (vertical) {
       simply_slide_play(window->window, false);
     }
@@ -320,6 +359,8 @@ static void show_window_sdk_3(SimplyWindowStack *self, SimplyWindow *window, boo
   if (!is_push && prev_window && prev_window != window->window) {
     window_stack_remove(prev_window, false);
   }
+
+  menu_is_root(self->simply, window);
 
   if (vertical) {
     simply_slide_play(window->window, is_push);
