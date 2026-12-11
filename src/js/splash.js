@@ -10,8 +10,9 @@ function createSplash(options) {
   var iconPath = options.iconPath || 'images/currency32.png';
   var loadingText = options.loadingText || 'Loading...';
 
-  var COLOR_BG = Feature.color('#24B6FF', 'white');
-  var COLOR_TEXT = Feature.color('black', 'black');
+  // BW watches: white icon on transparent needs a dark splash, or it vanishes.
+  var COLOR_BG = Feature.color('#24B6FF', 'black');
+  var COLOR_TEXT = Feature.color('black', 'white');
   var res = Feature.resolution();
   var width = res.x;
   var iconSize = 32;
