@@ -34,6 +34,9 @@ make kill        # close the emulator
 ```bash
 make emulator PLATFORM=aplite   # original Pebble
 make emulator PLATFORM=chalk    # Pebble Time Round
+make emulator PLATFORM=emery    # Pebble Time 2
+make emulator PLATFORM=flint    # Pebble 2 Duo
+make emulator PLATFORM=gabbro   # Pebble Round 2
 ```
 
 `make help` lists the rest (`clean`, `rebuild`, `screenshot`, `wipe`, `size`).

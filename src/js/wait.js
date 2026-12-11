@@ -19,23 +19,29 @@ function wait(durationMs, message) {
   var COLOR_TEXT = Feature.color('black', 'black');
   var COLOR_DONE = Feature.color('#F0F0F0', 'white');
 
+  var res = Feature.resolution();
+  var width = res.x;
+  var BAR_W = Math.floor(width * 0.72);
+  var BAR_H = 10;
+  var BAR_X = Math.floor((width - BAR_W) / 2);
+  var BAR_Y = Math.floor(res.y * 0.6);
+  var BAR_RADIUS = 4;
+  var textY = Math.floor(res.y * 0.36);
+
   // ---- Estrutura da UI ----
   var win = new UI.Window({
     backgroundColor: COLOR_BG
   });
 
   var text = new UI.Text({
-    position: new Vector2(0, 60),
-    size: new Vector2(144, 30),
+    position: new Vector2(0, textY),
+    size: new Vector2(width, 30),
     text: MSG,
     font: 'GOTHIC_24_BOLD',
     color: COLOR_TEXT,
     textAlign: 'center'
   });
   win.add(text);
-
-  var BAR_W = 104, BAR_H = 10, BAR_X = 20, BAR_Y = 100;
-  var BAR_RADIUS = 4;
 
   var barBg = new UI.Rect({
     position: new Vector2(BAR_X, BAR_Y),

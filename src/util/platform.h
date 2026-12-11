@@ -41,3 +41,19 @@
 #define IF_EMERY_ELSE(emery, other) other
 #define EMERY_USAGE __attribute__((unused))
 #endif
+
+#if defined(PBL_PLATFORM_FLINT)
+#define IF_FLINT_ELSE(flint, other) flint
+#define FLINT_USAGE
+#else
+#define IF_FLINT_ELSE(flint, other) other
+#define FLINT_USAGE __attribute__((unused))
+#endif
+
+#if defined(PBL_PLATFORM_GABBRO)
+#define IF_GABBRO_ELSE(gabbro, other) gabbro
+#define GABBRO_USAGE
+#else
+#define IF_GABBRO_ELSE(gabbro, other) other
+#define GABBRO_USAGE __attribute__((unused))
+#endif
