@@ -30,233 +30,279 @@
       {
         "file": "images/CLP.png",
         "name": "IMAGES_CLP_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/PEN.png",
         "name": "IMAGES_PEN_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/ZAR.png",
         "name": "IMAGES_ZAR_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/USD.png",
         "name": "IMAGES_USD_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/TRY.png",
         "name": "IMAGES_TRY_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/THB.png",
         "name": "IMAGES_THB_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/SGD.png",
         "name": "IMAGES_SGD_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/SEK.png",
         "name": "IMAGES_SEK_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/RUB.png",
         "name": "IMAGES_RUB_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/RON.png",
         "name": "IMAGES_RON_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/PLN.png",
         "name": "IMAGES_PLN_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/PHP.png",
         "name": "IMAGES_PHP_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/NZD.png",
         "name": "IMAGES_NZD_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/NOK.png",
         "name": "IMAGES_NOK_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/MYR.png",
         "name": "IMAGES_MYR_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/MXN.png",
         "name": "IMAGES_MXN_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/KRW.png",
         "name": "IMAGES_KRW_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/JPY.png",
         "name": "IMAGES_JPY_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/INR.png",
         "name": "IMAGES_INR_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/ISK.png",
         "name": "IMAGES_ISK_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/ILS.png",
         "name": "IMAGES_ILS_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/IDR.png",
         "name": "IMAGES_IDR_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/HUF.png",
         "name": "IMAGES_HUF_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/HRK.png",
         "name": "IMAGES_HRK_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/HKD.png",
         "name": "IMAGES_HKD_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/GBP.png",
         "name": "IMAGES_GBP_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/EUR.png",
         "name": "IMAGES_EUR_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/DKK.png",
         "name": "IMAGES_DKK_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/CZK.png",
         "name": "IMAGES_CZK_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/CNY.png",
         "name": "IMAGES_CNY_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/CHF.png",
         "name": "IMAGES_CHF_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/CAD.png",
         "name": "IMAGES_CAD_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/BGN.png",
         "name": "IMAGES_BGN_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/AUD.png",
         "name": "IMAGES_AUD_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/BRL.png",
         "name": "IMAGES_BRL_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/currency32.png",
         "name": "IMAGES_CURRENCY32_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/currency64.png",
         "name": "IMAGES_CURRENCY64_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/currency-black-wbg.png",
         "menuIcon": true,
         "name": "IMAGES_CURRENCY_BLACK_WBG_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/currency-black.png",
         "name": "IMAGES_CURRENCY_BLACK_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/garbage.png",
         "name": "IMAGES_GARBAGE_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/check.png",
         "name": "IMAGES_CHECK_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/cancel.png",
         "name": "IMAGES_CANCEL_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/currency.png",
         "name": "IMAGES_CURRENCY_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/arrow-shuffle.png",
         "name": "IMAGES_ARROW_SHUFFLE_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/arrow-shuffle-white.png",
         "name": "IMAGES_ARROW_SHUFFLE_WHITE_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       },
       {
         "file": "images/add-row.png",
         "name": "IMAGES_ADD_ROW_PNG",
-        "type": "png"
+        "type": "bitmap",
+        "memoryFormat": "Smallest"
       }
     ]
   },
@@ -272,7 +318,7 @@
   ],
   "uuid": "65fb0435-d604-4331-9876-2fa44b02b219",
   "versionCode": 1,
-  "versionLabel": "4.1",
+  "versionLabel": "4.2",
   "watchapp": {
     "watchface": false
   }
